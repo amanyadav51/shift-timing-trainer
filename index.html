@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shift Timing Trainer - 4eva Games</title>
+<style>body{font-family:system-ui,sans-serif;background:#111;color:#fff;text-align:center;padding:24px}#bar{height:36px;background:#333;border-radius:8px;overflow:hidden;max-width:640px;margin:20px auto;position:relative}#rpm{height:100%;width:0;background:linear-gradient(90deg,#2ecc71,#f1c40f,#e74c3c)}#zone{position:absolute;top:0;bottom:0;left:82%;width:8%;background:rgba(255,255,255,.35);border-left:2px solid #fff;border-right:2px solid #fff}button{font-size:24px;padding:14px 42px;border:0;border-radius:10px;background:#e74c3c;color:#fff;cursor:pointer}</style></head>
+<body><h1>Shift Timing Trainer</h1><p>By Aman Yadav / 4eva Games. Shift when the RPM bar is in the white zone. Press SHIFT or Spacebar.</p>
+<p>Gear: <b id="gear">1</b> Score: <b id="score">0</b> Best streak: <b id="best">0</b></p>
+<div id="bar"><div id="rpm"></div><div id="zone"></div></div>
+<p id="msg">Get ready...</p><button id="shift">SHIFT</button> <button id="reset" style="background:#555">Reset</button>
+<script>
+let rpm=0,gear=1,score=0,streak=0,best=0,last=performance.now();
+const $=id=>document.getElementById(id);
+function loop(t){let dt=(t-last)/1000;last=t;rpm+=dt*(28+gear*7);if(rpm>=100){feedback('Too late! Over-revved.',0);rpm=35;}$('rpm').style.width=rpm+'%';requestAnimationFrame(loop);}
+function feedback(text,pts){$('msg').textContent=text;score+=pts;$('score').textContent=score;$('best').textContent=best;}
+function shift(){let pts=0,text='';if(rpm>=82&&rpm<=90){pts=100;text='Perfect shift! +100';streak++;}else if(rpm>90){pts=25;text='Late shift. +25';streak=0;}else if(rpm>=70){pts=50;text='Early shift. +50';streak=0;}else{text='Way too early! +0';streak=0;}best=Math.max(best,streak);gear=gear>=6?1:gear+1;$('gear').textContent=gear;rpm=30;feedback(text,pts);}
+$('shift').onclick=shift;
+$('reset').onclick=()=>{rpm=0;gear=1;score=0;streak=0;best=0;$('gear').textContent=1;feedback('Get ready...',0);};
+addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();shift();}});
+requestAnimationFrame(loop);
+</script></body></html>
